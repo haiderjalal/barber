@@ -29,6 +29,7 @@ export const customerDetailsSchema = z.object({
 });
 
 export const createBookingSchema = customerDetailsSchema.extend({
+  barberId: z.uuid("Choose a barber."),
   serviceId: z.string().min(1, "Choose a service."),
   date: dateSchema,
   startTime: startTimeSchema,

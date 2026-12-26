@@ -10,6 +10,7 @@ const TODAY = { date: "2026-11-23", minutes: 12 * 60 + 10 };
 function makeBooking(overrides: Partial<Booking> = {}): Booking {
   return {
     id: "00000000-0000-4000-8000-000000000001",
+    barberId: "00000000-0000-4000-8000-0000000000b1",
     token: 1,
     date: "2026-11-23",
     startTime: "15:00",

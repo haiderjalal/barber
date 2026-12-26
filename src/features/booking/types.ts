@@ -4,7 +4,9 @@ export type BookingStatus = (typeof BOOKING_STATUSES)[number];
 
 export interface Booking {
   id: string;
-  /** Queue number, unique per date. Customers are served in ascending token order. */
+  /** The barber this booking is with. Each barber has their own queue. */
+  barberId: string;
+  /** Queue number, unique per barber and date. Customers are served in ascending token order. */
   token: number;
   /** Calendar date in the shop timezone, formatted YYYY-MM-DD. */
   date: string;
@@ -28,11 +30,13 @@ export interface BookingSlot {
 }
 
 export interface DayAvailability {
+  barberId: string;
   date: string;
   slots: BookingSlot[];
 }
 
 export interface CreateBookingInput {
+  barberId: string;
   serviceId: string;
   date: string;
   startTime: string;

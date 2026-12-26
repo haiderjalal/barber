@@ -18,7 +18,7 @@ export function LoginForm() {
         type="email"
         label="Email"
         autoComplete="username"
-        placeholder="owner@example.com"
+        placeholder="barber@example.com"
         required
       />
       <TextField

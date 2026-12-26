@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { SLOT_CAPACITY } from "@/config/shop";
-import { planCreateBooking, planCustomerCancel } from "@/features/booking/bookingRules";
+import { planCustomerCancel } from "@/features/booking/bookingRules";
 import type { Booking, BookingStatus } from "@/features/booking/types";
 
 import type { ShopNow } from "@/lib/time";
@@ -19,9 +18,12 @@ const SHOP_NOW = { date: "2026-11-23", minutes: 9 * 60 };
 /** 10:10 on the same day. Bookings for the 10:00 default slot are then due for service. */
 const DUE_NOW = { date: "2026-11-23", minutes: 10 * 60 + 10 };
 
+const TEST_BARBER_ID = "00000000-0000-4000-8000-0000000000b1";
+
 function makeBooking(token: number, overrides: Partial<Booking> = {}): Booking {
   return {
     id: `booking-${token}`,
+    barberId: TEST_BARBER_ID,
     token,
     date: "2026-11-23",
     startTime: "10:00",
@@ -44,6 +46,7 @@ function snapshotFor(bookings: Booking[], token: number, shopNow: ShopNow = DUE_
   }
   return buildQueueSnapshot({
     booking: target,
+    barberName: "Test Barber",
     dayBookings: bookings.filter((booking) => booking.date === target.date),
     shopNow,
     serverTime: NOW_ISO,
@@ -149,50 +152,6 @@ describe("buildQueueSnapshot estimates", () => {
     const snapshot = snapshotFor(bookings, 10);
 
     expect(snapshot.queueAhead.map((entry) => entry.token)).toEqual([5, 6, 7, 8, 9]);
-  });
-});
-
-describe("planCreateBooking", () => {
-  const input = {
-    serviceId: "classic-cut",
-    date: "2026-11-23",
-    startTime: "10:00",
-    customerName: "Ali Khan",
-    customerPhone: "+923001234567",
-  };
-  const context = { id: "new-booking", nowIso: NOW_ISO, shopNow: SHOP_NOW };
-
-  it("assigns sequential queue numbers per date", () => {
-    const bookings: Booking[] = [];
-
-    const first = planCreateBooking(bookings, input, context);
-    const second = planCreateBooking(bookings, { ...input, startTime: "11:00" }, { ...context, id: "second" });
-
-    expect(first.success && first.data.token).toBe(1);
-    expect(second.success && second.data.token).toBe(2);
-    expect(bookings).toHaveLength(2);
-  });
-
-  it("starts numbering again on a new date", () => {
-    const bookings = [makeBooking(7, { date: "2026-11-23" })];
-
-    const result = planCreateBooking(bookings, { ...input, date: "2026-11-24" }, context);
-
-    expect(result.success && result.data.token).toBe(1);
-  });
-
-  it("rejects a slot once it reaches capacity", () => {
-    const bookings = Array.from({ length: SLOT_CAPACITY }, (_, index) => makeBooking(index + 1));
-
-    const result = planCreateBooking(bookings, input, context);
-
-    expect(result.success).toBe(false);
-    expect(bookings).toHaveLength(SLOT_CAPACITY);
-  });
-
-  it("rejects bookings for past slots and unknown services", () => {
-    expect(planCreateBooking([], { ...input, startTime: "08:00" }, context).success).toBe(false);
-    expect(planCreateBooking([], { ...input, serviceId: "unknown" }, context).success).toBe(false);
   });
 });
 

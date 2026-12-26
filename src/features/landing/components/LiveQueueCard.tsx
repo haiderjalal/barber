@@ -15,7 +15,7 @@ interface LiveQueueCardProps {
   initialStatus: ShopQueueStatus;
 }
 
-/** Floating card showing the shop's live queue. Updates in place, without a page reload. */
+/** Floating card showing each barber's live queue. Updates in place, without a page reload. */
 export function LiveQueueCard({ initialStatus }: LiveQueueCardProps) {
   const { data, isStale } = usePolling<ShopQueueStatus>("/api/status", initialStatus, POLL_INTERVAL_MS);
 
@@ -41,19 +41,28 @@ export function LiveQueueCard({ initialStatus }: LiveQueueCardProps) {
             </p>
           </div>
 
-          <div className="mt-7 grid grid-cols-2 gap-4">
-            <div>
-              <p className="text-xs uppercase tracking-wider text-muted">Now serving</p>
-              <PopNumber
-                value={data.nowServingToken === null ? "—" : `#${data.nowServingToken}`}
-                className="mt-2 font-display text-5xl text-gold"
-              />
-            </div>
-            <div>
-              <p className="text-xs uppercase tracking-wider text-muted">Waiting</p>
-              <PopNumber value={data.waitingCount} className="mt-2 font-display text-5xl text-cream" />
-            </div>
-          </div>
+          <ul className="mt-6 space-y-4">
+            {data.barbers.map((barber) => (
+              <li key={barber.barberId} className="grid grid-cols-[1fr_auto_auto] items-center gap-4">
+                <p className="truncate font-display text-lg text-cream">{barber.displayName}</p>
+                <div className="text-right">
+                  <p className="text-[11px] uppercase tracking-wider text-muted">Serving</p>
+                  <PopNumber
+                    value={barber.nowServingToken === null ? "—" : `#${barber.nowServingToken}`}
+                    className="font-display text-2xl text-gold"
+                  />
+                </div>
+                <div className="text-right">
+                  <p className="text-[11px] uppercase tracking-wider text-muted">Waiting</p>
+                  <PopNumber value={barber.waitingCount} className="font-display text-2xl text-cream" />
+                </div>
+              </li>
+            ))}
+          </ul>
+
+          {data.barbers.length === 0 ? (
+            <p className="mt-6 text-sm text-muted">Our barbers are not taking bookings right now.</p>
+          ) : null}
 
           <p className="mt-7 border-t border-line pt-5 text-sm leading-relaxed text-muted">
             Your number moves up as the line moves. You&apos;ll get an alert when you&apos;re next.

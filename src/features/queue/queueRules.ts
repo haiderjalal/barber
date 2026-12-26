@@ -24,6 +24,7 @@ export interface QueueAheadEntry {
 
 export interface QueueSnapshot {
   bookingId: string;
+  barberName: string;
   token: number;
   date: string;
   startTime: string;
@@ -103,11 +104,13 @@ function resolveStage(status: BookingStatus, peopleAhead: number, isDue: boolean
 
 export function buildQueueSnapshot(input: {
   booking: Booking;
+  barberName: string;
+  /** The barber's bookings for the booking's date. */
   dayBookings: readonly Booking[];
   shopNow: ShopNow;
   serverTime: string;
 }): QueueSnapshot {
-  const { booking, dayBookings, shopNow } = input;
+  const { booking, barberName, dayBookings, shopNow } = input;
 
   const ahead = dayBookings
     .filter((other) => other.token < booking.token && isActiveStatus(other.status))
@@ -123,6 +126,7 @@ export function buildQueueSnapshot(input: {
 
   return {
     bookingId: booking.id,
+    barberName,
     token: booking.token,
     date: booking.date,
     startTime: booking.startTime,

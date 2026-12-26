@@ -14,7 +14,7 @@ export function SiteFooter() {
           <p className="mt-1">Open daily, {hours}.</p>
         </div>
         <Link href="/admin/login" className="w-fit transition-colors hover:text-cream">
-          Owner sign in
+          Barber sign in
         </Link>
       </div>
     </footer>

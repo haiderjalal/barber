@@ -4,6 +4,8 @@ import { cn } from "@/lib/utils";
 import { formatDisplayDate } from "@/lib/time";
 
 interface DateStripProps {
+  /** Page the day links point to. */
+  basePath?: string;
   dates: readonly string[];
   selectedDate: string;
   today: string;
@@ -11,7 +13,7 @@ interface DateStripProps {
 }
 
 /** Day switcher for the dashboard. Each day shows how many customers are still pending. */
-export function DateStrip({ dates, selectedDate, today, pendingByDate }: DateStripProps) {
+export function DateStrip({ basePath = "/admin", dates, selectedDate, today, pendingByDate }: DateStripProps) {
   return (
     <nav aria-label="Choose a day" className="-mx-5 overflow-x-auto px-5 pb-2">
       <ul className="flex gap-3">
@@ -21,7 +23,7 @@ export function DateStrip({ dates, selectedDate, today, pendingByDate }: DateStr
           return (
             <li key={date}>
               <Link
-                href={`/admin?date=${date}`}
+                href={`${basePath}?date=${date}`}
                 aria-current={isSelected ? "date" : undefined}
                 className={cn(
                   "flex min-w-36 items-center justify-between gap-4 rounded-2xl border px-4 py-3 transition-colors duration-200",

@@ -11,15 +11,16 @@ import { DateStrip } from "@/features/admin/components/DateStrip";
 import { NowServingPanel } from "@/features/admin/components/NowServingPanel";
 import { StatsGrid } from "@/features/admin/components/StatsGrid";
 import { StatusFilter, parseStatusFilter, type StatusFilterValue } from "@/features/admin/components/StatusFilter";
+import { requireBarber } from "@/features/barber/barberAuth";
 import type { Booking } from "@/features/booking/types";
-import { addDays, formatDisplayDate, getShopNow, isCalendarDate } from "@/lib/time";
 import type { StatusCounts } from "@/features/queue/queueRules";
+import { addDays, formatDisplayDate, getShopNow, isCalendarDate } from "@/lib/time";
 
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   // The root layout's title template adds the shop name.
-  title: "Owner dashboard",
+  title: "Barber dashboard",
   robots: { index: false, follow: false },
 };
 
@@ -27,7 +28,7 @@ interface DashboardPageProps {
   searchParams: Promise<{ date?: string; status?: string }>;
 }
 
-/** Yesterday through five days ahead, so the owner can review and plan. */
+/** Yesterday through five days ahead, so the barber can review and plan. */
 function getDashboardDates(today: string): string[] {
   return Array.from({ length: 7 }, (_, index) => addDays(today, index - 1));
 }
@@ -44,6 +45,7 @@ function buildFilterTotals(bookings: readonly Booking[], counts: StatusCounts): 
 }
 
 export default async function AdminDashboardPage({ searchParams }: DashboardPageProps) {
+  const barber = await requireBarber();
   const params = await searchParams;
   const today = getShopNow(getShopTimeZone()).date;
   const selectedDate = params.date && isCalendarDate(params.date) ? params.date : today;
@@ -51,8 +53,8 @@ export default async function AdminDashboardPage({ searchParams }: DashboardPage
   const dates = getDashboardDates(today);
 
   const [dashboard, pendingByDate] = await Promise.all([
-    getDayDashboard(selectedDate),
-    getPendingCountsByDate(dates),
+    getDayDashboard(barber.id, selectedDate),
+    getPendingCountsByDate(barber.id, dates),
   ]);
 
   const visibleBookings =
@@ -64,14 +66,17 @@ export default async function AdminDashboardPage({ searchParams }: DashboardPage
 
       <header className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="text-sm uppercase tracking-[0.3em] text-gold">Owner dashboard</p>
+          <p className="text-sm uppercase tracking-[0.3em] text-gold">{barber.displayName}&apos;s queue</p>
           <h1 className="mt-2 font-display text-4xl text-cream sm:text-5xl">{formatDisplayDate(selectedDate)}</h1>
           <p className="mt-2 text-sm text-muted">
             {dashboard.bookings.length} {dashboard.bookings.length === 1 ? "booking" : "bookings"} · updates every 5 seconds
           </p>
         </div>
-        <div className="flex items-center gap-3">
-          <Link href="/" className={buttonClasses({ variant: "secondary", size: "sm" })}>
+        <div className="flex flex-wrap items-center gap-3">
+          <Link href="/admin/schedule" className={buttonClasses({ variant: "secondary", size: "sm" })}>
+            My schedule
+          </Link>
+          <Link href="/" className={buttonClasses({ variant: "ghost", size: "sm" })}>
             View site
           </Link>
           <form action={logoutAction}>
@@ -96,7 +101,7 @@ export default async function AdminDashboardPage({ searchParams }: DashboardPage
       <section aria-labelledby="bookings-title" className="space-y-5">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <h2 id="bookings-title" className="font-display text-2xl text-cream">
-            All bookings
+            My bookings
           </h2>
           <StatusFilter
             date={selectedDate}

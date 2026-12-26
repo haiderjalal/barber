@@ -19,14 +19,14 @@ export async function createBookingAction(input: unknown): Promise<Result<{ book
     return fail("We couldn't save your booking. Please try again.");
   }
 
-  const { customerName, customerPhone, serviceId, date, startTime } = parsed.data;
+  const { customerName, customerPhone, barberId, serviceId, date, startTime } = parsed.data;
 
   try {
-    const result = await createBooking({ customerName, customerPhone, serviceId, date, startTime });
+    const result = await createBooking({ customerName, customerPhone, barberId, serviceId, date, startTime });
     if (!result.success) {
       return fail(result.message);
     }
-    revalidatePath("/admin");
+    revalidatePath("/admin", "layout");
     return ok({ bookingId: result.data.id });
   } catch (error) {
     logger.error("Failed to create booking", error);
@@ -45,7 +45,7 @@ export async function cancelBookingAction(bookingId: unknown): Promise<Result<nu
     if (!result.success) {
       return fail(result.message);
     }
-    revalidatePath("/admin");
+    revalidatePath("/admin", "layout");
     return ok(null);
   } catch (error) {
     logger.error("Failed to cancel booking", error);

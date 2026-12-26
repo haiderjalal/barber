@@ -91,6 +91,9 @@ function TicketHeader({ snapshot, isStale }: { snapshot: QueueSnapshot; isStale:
         <h1 className="mt-2 font-display text-4xl text-cream sm:text-5xl">
           Hi, <span className="text-shine">{snapshot.customerName.split(" ")[0]}</span>
         </h1>
+        <p className="mt-2 text-sm text-muted">
+          Your barber: <span className="text-cream">{snapshot.barberName}</span>
+        </p>
       </div>
       <p className="flex items-center gap-2 text-sm text-muted" aria-live="off">
         <span className="relative flex size-2.5">

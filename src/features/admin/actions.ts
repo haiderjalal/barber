@@ -4,11 +4,12 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 
-import { bookingIdSchema, dateSchema } from "@/features/booking/schemas";
-import { callBooking, callNextBooking, updateBookingStatus } from "@/features/admin/adminService";
+import { callBooking, callNextBooking, setSlotOpen, updateBookingStatus } from "@/features/admin/adminService";
+import { requireBarber } from "@/features/barber/barberAuth";
+import { findActiveBarberById } from "@/features/barber/barberRepository";
+import { bookingIdSchema, dateSchema, startTimeSchema } from "@/features/booking/schemas";
 import type { Booking } from "@/features/booking/types";
-import { authenticateOwner } from "@/lib/auth/ownerCredentials";
-import { endOwnerSession, requireOwner, startOwnerSession } from "@/lib/auth/ownerSession";
+import { createAuthClient } from "@/lib/supabase/authClient";
 import { logger } from "@/lib/logger";
 import { fail, type Result } from "@/lib/result";
 
@@ -23,8 +24,10 @@ const loginSchema = z.object({
 
 const ownerStatusSchema = z.enum(["completed", "no_show", "cancelled"]);
 
+const GENERIC_LOGIN_ERROR = "Those details don't match our records.";
+
 function refreshDashboard(): void {
-  revalidatePath("/admin");
+  revalidatePath("/admin", "layout");
 }
 
 export async function loginAction(
@@ -39,29 +42,42 @@ export async function loginAction(
     return { message: parsed.error.issues[0]?.message ?? "Check your details and try again." };
   }
 
-  if (!authenticateOwner(parsed.data.email, parsed.data.password)) {
-    logger.info("Owner sign-in rejected");
-    return { message: "Those details don't match our records." };
+  const supabase = await createAuthClient();
+  const { data, error } = await supabase.auth.signInWithPassword({
+    email: parsed.data.email,
+    password: parsed.data.password,
+  });
+  if (error || !data.user) {
+    logger.info("Barber sign-in rejected");
+    return { message: GENERIC_LOGIN_ERROR };
   }
 
-  await startOwnerSession();
+  // A valid Supabase login without an active barber row (or a deactivated barber) must not get in.
+  const barber = await findActiveBarberById(data.user.id);
+  if (!barber) {
+    await supabase.auth.signOut();
+    logger.info("Sign-in blocked: no active barber profile");
+    return { message: GENERIC_LOGIN_ERROR };
+  }
+
   redirect("/admin");
 }
 
 export async function logoutAction(): Promise<void> {
-  await endOwnerSession();
+  const supabase = await createAuthClient();
+  await supabase.auth.signOut();
   redirect("/admin/login");
 }
 
 export async function callNextAction(date: unknown): Promise<Result<Booking>> {
-  await requireOwner();
+  const barber = await requireBarber();
   const parsedDate = dateSchema.safeParse(date);
   if (!parsedDate.success) {
     return fail("Choose a valid date.");
   }
 
   try {
-    const result = await callNextBooking(parsedDate.data);
+    const result = await callNextBooking(barber.id, parsedDate.data);
     refreshDashboard();
     return result;
   } catch (error) {
@@ -71,14 +87,14 @@ export async function callNextAction(date: unknown): Promise<Result<Booking>> {
 }
 
 export async function callBookingAction(bookingId: unknown): Promise<Result<Booking>> {
-  await requireOwner();
+  const barber = await requireBarber();
   const parsedId = bookingIdSchema.safeParse(bookingId);
   if (!parsedId.success) {
     return fail("Booking not found.");
   }
 
   try {
-    const result = await callBooking(parsedId.data);
+    const result = await callBooking(barber.id, parsedId.data);
     refreshDashboard();
     return result;
   } catch (error) {
@@ -91,7 +107,7 @@ export async function updateBookingStatusAction(
   bookingId: unknown,
   nextStatus: unknown,
 ): Promise<Result<Booking>> {
-  await requireOwner();
+  const barber = await requireBarber();
   const parsedId = bookingIdSchema.safeParse(bookingId);
   const parsedStatus = ownerStatusSchema.safeParse(nextStatus);
   if (!parsedId.success || !parsedStatus.success) {
@@ -99,11 +115,32 @@ export async function updateBookingStatusAction(
   }
 
   try {
-    const result = await updateBookingStatus(parsedId.data, parsedStatus.data);
+    const result = await updateBookingStatus(barber.id, parsedId.data, parsedStatus.data);
     refreshDashboard();
     return result;
   } catch (error) {
     logger.error("Failed to update booking status", error);
+    return fail("Something went wrong. Please try again.");
+  }
+}
+
+export async function setSlotOpenAction(date: unknown, startTime: unknown, isOpen: unknown): Promise<Result<null>> {
+  const barber = await requireBarber();
+  const parsedDate = dateSchema.safeParse(date);
+  const parsedTime = startTimeSchema.safeParse(startTime);
+  const parsedOpen = z.boolean().safeParse(isOpen);
+  if (!parsedDate.success || !parsedTime.success || !parsedOpen.success) {
+    return fail("Choose a valid slot.");
+  }
+
+  try {
+    const result = await setSlotOpen(barber.id, parsedDate.data, parsedTime.data, parsedOpen.data);
+    if (result.success) {
+      refreshDashboard();
+    }
+    return result;
+  } catch (error) {
+    logger.error("Failed to change slot availability", error);
     return fail("Something went wrong. Please try again.");
   }
 }

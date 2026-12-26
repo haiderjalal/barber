@@ -18,6 +18,7 @@ type SlotLoadState =
   | { status: "error" };
 
 interface SlotStepProps {
+  barberId: string;
   date: string;
   selectedTime: string | null;
   onSelect: (startTime: string) => void;
@@ -30,15 +31,15 @@ function describeSlot(slot: BookingSlot): string {
   return slot.remaining === 1 ? "1 spot left" : `${slot.remaining} spots left`;
 }
 
-/** Loads slot availability for one date. Remount with a new key to load a different date. */
-export function SlotStep({ date, selectedTime, onSelect }: SlotStepProps) {
+/** Loads one barber's slot availability for one date. Remount with a new key to load a different barber or date. */
+export function SlotStep({ barberId, date, selectedTime, onSelect }: SlotStepProps) {
   const [loadState, setLoadState] = useState<SlotLoadState>({ status: "loading" });
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     const controller = new AbortController();
 
-    fetch(`/api/availability?date=${encodeURIComponent(date)}`, {
+    fetch(`/api/availability?barberId=${encodeURIComponent(barberId)}&date=${encodeURIComponent(date)}`, {
       cache: "no-store",
       signal: controller.signal,
     })
@@ -56,7 +57,7 @@ export function SlotStep({ date, selectedTime, onSelect }: SlotStepProps) {
       });
 
     return () => controller.abort();
-  }, [date, attempt]);
+  }, [barberId, date, attempt]);
 
   function retry(): void {
     setLoadState({ status: "loading" });

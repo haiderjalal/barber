@@ -1,7 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { CalendarDays, Clock, Scissors } from "lucide-react";
+import { CalendarDays, Clock, Scissors, UserRound } from "lucide-react";
 import type { ReactNode } from "react";
 import { useForm } from "react-hook-form";
 
@@ -13,6 +13,7 @@ import { StepHeading } from "./StepProgress";
 
 export interface BookingSummary {
   serviceName: string;
+  barberName: string;
   dateLabel: string;
   timeLabel: string;
   durationMinutes: number;
@@ -51,8 +52,9 @@ export function DetailsStep({ summary, onSubmit }: DetailsStepProps) {
         subtitle="We'll use these details so the shop can reach you about your booking."
       />
 
-      <dl className="mt-8 grid gap-3 rounded-2xl border border-gold/25 bg-gold/5 p-5 text-sm sm:grid-cols-3">
+      <dl className="mt-8 grid gap-3 rounded-2xl border border-gold/25 bg-gold/5 p-5 text-sm sm:grid-cols-2">
         <SummaryItem icon={<Scissors className="size-4" aria-hidden="true" />} label="Service" value={summary.serviceName} />
+        <SummaryItem icon={<UserRound className="size-4" aria-hidden="true" />} label="Barber" value={summary.barberName} />
         <SummaryItem icon={<CalendarDays className="size-4" aria-hidden="true" />} label="Day" value={summary.dateLabel} />
         <SummaryItem
           icon={<Clock className="size-4" aria-hidden="true" />}
