@@ -1,6 +1,7 @@
 import "server-only";
 
 import { getShopTimeZone } from "@/config/shop";
+import { createBooking } from "@/features/booking/bookingService";
 import {
   buildDaySlots,
   getSlotStartTimes,
@@ -185,4 +186,20 @@ export async function setSlotOpen(
 
   await addSlotClosure(barberId, date, startTime);
   return ok(null);
+}
+
+export interface WalkInInput {
+  serviceId: string;
+  date: string;
+  startTime: string;
+  customerName: string;
+  customerPhone: string;
+}
+
+/**
+ * Books a walk-in for this barber. Reuses the customer booking rules, so a full, blocked or passed
+ * slot is refused the same way, and the database still assigns the queue number.
+ */
+export async function createWalkInBooking(barberId: string, input: WalkInInput): Promise<Result<Booking>> {
+  return createBooking({ ...input, barberId });
 }

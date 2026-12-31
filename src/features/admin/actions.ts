@@ -4,7 +4,14 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 
-import { callBooking, callNextBooking, setSlotOpen, updateBookingStatus } from "@/features/admin/adminService";
+import {
+  callBooking,
+  callNextBooking,
+  createWalkInBooking,
+  setSlotOpen,
+  updateBookingStatus,
+} from "@/features/admin/adminService";
+import { walkInBookingSchema } from "@/features/admin/schemas";
 import { requireBarber } from "@/features/barber/barberAuth";
 import { findActiveBarberById } from "@/features/barber/barberRepository";
 import { bookingIdSchema, dateSchema, startTimeSchema } from "@/features/booking/schemas";
@@ -141,6 +148,25 @@ export async function setSlotOpenAction(date: unknown, startTime: unknown, isOpe
     return result;
   } catch (error) {
     logger.error("Failed to change slot availability", error);
+    return fail("Something went wrong. Please try again.");
+  }
+}
+
+export async function createWalkInAction(input: unknown): Promise<Result<Booking>> {
+  const barber = await requireBarber();
+  const parsed = walkInBookingSchema.safeParse(input);
+  if (!parsed.success) {
+    return fail(parsed.error.issues[0]?.message ?? "Check the walk-in details and try again.");
+  }
+
+  try {
+    const result = await createWalkInBooking(barber.id, parsed.data);
+    if (result.success) {
+      refreshDashboard();
+    }
+    return result;
+  } catch (error) {
+    logger.error("Failed to create walk-in booking", error);
     return fail("Something went wrong. Please try again.");
   }
 }
