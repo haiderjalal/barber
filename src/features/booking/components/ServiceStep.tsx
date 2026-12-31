@@ -2,6 +2,7 @@ import { motion } from "motion/react";
 import { Clock } from "lucide-react";
 
 import type { ServiceDefinition } from "@/config/shop";
+import { SelectionMark } from "@/components/shared/SelectionMark";
 import { cn } from "@/lib/utils";
 
 import { StepHeading } from "./StepProgress";
@@ -36,10 +37,11 @@ export function ServiceStep({ services, selectedId, onSelect }: ServiceStepProps
               whileHover={{ y: -4 }}
               whileTap={{ scale: 0.98 }}
               className={cn(
-                "rounded-2xl border p-5 text-left transition-colors duration-300",
+                "relative rounded-2xl border p-5 text-left transition-colors duration-300",
                 isSelected ? "border-gold bg-gold/10" : "border-line bg-surface hover:border-gold/50",
               )}
             >
+              <SelectionMark selected={isSelected} />
               <span className="block font-display text-xl text-cream">{service.name}</span>
               <span className="mt-2 block text-sm leading-relaxed text-muted">{service.description}</span>
               <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-gold">

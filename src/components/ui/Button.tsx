@@ -29,7 +29,7 @@ interface ButtonStyleOptions {
 /** Shared button styling. Use it on Link elements that act like buttons. */
 export function buttonClasses({ variant = "primary", size = "md", className }: ButtonStyleOptions = {}): string {
   return cn(
-    "inline-flex items-center justify-center gap-2 rounded-full font-semibold tracking-wide transition duration-200 ease-out",
+    "group inline-flex items-center justify-center gap-2 rounded-full font-semibold tracking-wide transition duration-200 ease-out",
     "hover:-translate-y-0.5 active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0",
     VARIANT_CLASSES[variant],
     SIZE_CLASSES[size],

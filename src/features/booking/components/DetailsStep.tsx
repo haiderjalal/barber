@@ -1,10 +1,13 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { CalendarDays, Clock, Scissors, UserRound } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
+import { CalendarDays, Clock, LoaderCircle, Scissors, UserRound } from "lucide-react";
 import type { ReactNode } from "react";
 import { useForm } from "react-hook-form";
 
+import { ArrowRelay } from "@/components/shared/ArrowRelay";
+import { RollText } from "@/components/shared/RollText";
 import { Button } from "@/components/ui/Button";
 import { TextField } from "@/components/ui/TextField";
 import { customerDetailsSchema, type CustomerDetailsValues } from "@/features/booking/schemas";
@@ -91,14 +94,38 @@ export function DetailsStep({ summary, onSubmit }: DetailsStepProps) {
         </div>
 
         {errors.root?.server?.message ? (
-          <p role="alert" className="text-sm text-danger sm:col-span-2">
+          <p role="alert" className="animate-shake text-sm text-danger sm:col-span-2">
             {errors.root.server.message}
           </p>
         ) : null}
 
         <div className="flex justify-end sm:col-span-2">
-          <Button type="submit" size="lg" disabled={isSubmitting}>
-            {isSubmitting ? "Saving your booking…" : "Confirm booking"}
+          <Button type="submit" size="lg" disabled={isSubmitting} className="group w-full sm:w-auto">
+            <AnimatePresence mode="popLayout" initial={false}>
+              {isSubmitting ? (
+                <motion.span
+                  key="saving"
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -10 }}
+                  className="inline-flex items-center gap-2"
+                >
+                  <LoaderCircle className="size-4 animate-spin" aria-hidden="true" />
+                  Saving your booking…
+                </motion.span>
+              ) : (
+                <motion.span
+                  key="idle"
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -10 }}
+                  className="inline-flex items-center gap-2"
+                >
+                  <RollText text="Confirm booking" />
+                  <ArrowRelay />
+                </motion.span>
+              )}
+            </AnimatePresence>
           </Button>
         </div>
       </form>

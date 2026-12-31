@@ -3,6 +3,7 @@
 import { motion } from "motion/react";
 import { UserRound } from "lucide-react";
 
+import { SelectionMark } from "@/components/shared/SelectionMark";
 import type { BarberProfile } from "@/features/barber/types";
 import { cn } from "@/lib/utils";
 
@@ -39,13 +40,14 @@ export function BarberStep({ barbers, selectedBarberId, onSelect }: BarberStepPr
               whileHover={{ y: -3 }}
               whileTap={{ scale: 0.97 }}
               className={cn(
-                "flex items-center gap-4 rounded-2xl border px-5 py-5 text-left transition-colors duration-300",
+                "relative flex items-center gap-4 rounded-2xl border px-5 py-5 text-left transition-colors duration-300",
                 isSelected ? "border-gold bg-gold/10 text-cream" : "border-line bg-surface text-cream hover:border-gold/50",
               )}
             >
               <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-surface-raised text-gold">
                 <UserRound className="size-5" aria-hidden="true" />
               </span>
+              <SelectionMark selected={isSelected} />
               <span className="font-display text-xl">{barber.displayName}</span>
             </motion.button>
           );

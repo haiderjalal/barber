@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Scissors } from "lucide-react";
 
 import { SHOP_NAME } from "@/config/shop";
+import { RollText } from "@/components/shared/RollText";
 import { buttonClasses } from "@/components/ui/Button";
 
 export function SiteHeader() {
@@ -17,16 +18,16 @@ export function SiteHeader() {
         </Link>
 
         <nav aria-label="Main" className="hidden items-center gap-8 text-sm text-muted md:flex">
-          <Link href="/#services" className="transition-colors hover:text-cream">
+          <Link href="/#services" className="link-underline transition-colors hover:text-cream">
             Services
           </Link>
-          <Link href="/#how-it-works" className="transition-colors hover:text-cream">
+          <Link href="/#how-it-works" className="link-underline transition-colors hover:text-cream">
             How it works
           </Link>
         </nav>
 
         <Link href="/book" className={buttonClasses({ size: "sm" })}>
-          Book a slot
+          <RollText text="Book a slot" />
         </Link>
       </div>
     </header>

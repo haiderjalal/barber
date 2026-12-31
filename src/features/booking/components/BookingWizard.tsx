@@ -114,7 +114,7 @@ export function BookingWizard({ services, barbers, dates }: BookingWizardProps) 
     }
 
     saveLastBookingId(result.data.bookingId);
-    router.push(`/queue/${result.data.bookingId}`);
+    router.push(`/queue/${result.data.bookingId}?booked=1`);
     return null;
   }
 

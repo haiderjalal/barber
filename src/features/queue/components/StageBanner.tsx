@@ -110,7 +110,15 @@ export function StageBanner({ snapshot }: { snapshot: Pick<QueueSnapshot, "stage
               ICON_TONE_CLASSES[content.tone],
             )}
           >
-            <Icon className="size-7" aria-hidden="true" />
+            {/* The icon swaps with a blur-to-sharp crossfade each time the stage changes. */}
+            <motion.span
+              className="grid place-items-center"
+              initial={{ opacity: 0, scale: 0.6, filter: "blur(6px)" }}
+              animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }}
+              transition={{ type: "spring", stiffness: 360, damping: 24 }}
+            >
+              <Icon className="size-7" aria-hidden="true" />
+            </motion.span>
           </span>
         </div>
         <div className="min-w-0">

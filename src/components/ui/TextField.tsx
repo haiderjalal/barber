@@ -33,7 +33,11 @@ export function TextField({ id, label, error, hint, className, ...props }: TextF
         {...props}
       />
       {description ? (
-        <p id={descriptionId} role={error ? "alert" : undefined} className={cn("text-sm", error ? "text-danger" : "text-muted")}>
+        <p
+          id={descriptionId}
+          role={error ? "alert" : undefined}
+          className={cn("text-sm", error ? "animate-shake text-danger" : "text-muted")}
+        >
           {description}
         </p>
       ) : null}

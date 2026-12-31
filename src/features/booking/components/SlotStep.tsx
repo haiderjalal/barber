@@ -3,6 +3,7 @@
 import { motion } from "motion/react";
 import { useEffect, useState } from "react";
 
+import { SelectionMark } from "@/components/shared/SelectionMark";
 import { Button } from "@/components/ui/Button";
 import type { ApiResponse } from "@/lib/result";
 import { formatDisplayDate } from "@/lib/time";
@@ -76,7 +77,7 @@ export function SlotStep({ barberId, date, selectedTime, onSelect }: SlotStepPro
         {loadState.status === "loading" ? (
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4" aria-label="Loading time slots">
             {Array.from({ length: 12 }, (_, index) => (
-              <div key={index} className="h-20 animate-pulse rounded-2xl border border-line bg-surface" />
+              <div key={index} className="skeleton-shimmer h-20 rounded-2xl border border-line bg-surface" />
             ))}
           </div>
         ) : null}
@@ -107,12 +108,13 @@ export function SlotStep({ barberId, date, selectedTime, onSelect }: SlotStepPro
                   whileHover={slot.isAvailable ? { y: -3 } : undefined}
                   whileTap={slot.isAvailable ? { scale: 0.97 } : undefined}
                   className={cn(
-                    "rounded-2xl border px-4 py-4 text-left transition-colors duration-300",
+                    "relative rounded-2xl border px-4 py-4 text-left transition-colors duration-300",
                     isSelected && "border-gold bg-gold/10",
                     !isSelected && slot.isAvailable && "border-line bg-surface hover:border-gold/50",
                     !slot.isAvailable && "cursor-not-allowed border-line/50 bg-surface/40 opacity-50",
                   )}
                 >
+                  <SelectionMark selected={isSelected} />
                   <span className="block font-display text-lg text-cream">{slot.label}</span>
                   <span className={cn("mt-1 block text-xs", slot.isAvailable ? "text-gold" : "text-muted")}>
                     {describeSlot(slot)}

@@ -2,8 +2,8 @@
 
 import { motion } from "motion/react";
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
-
+import { ArrowRelay } from "@/components/shared/ArrowRelay";
+import { RollText } from "@/components/shared/RollText";
 import { buttonClasses } from "@/components/ui/Button";
 import { PopNumber } from "@/components/shared/PopNumber";
 import type { ShopQueueStatus } from "@/features/queue/queueService";
@@ -69,8 +69,8 @@ export function LiveQueueCard({ initialStatus }: LiveQueueCardProps) {
           </p>
 
           <Link href="/book" className={buttonClasses({ className: "mt-6 w-full" })}>
-            Get my number
-            <ArrowRight className="size-4" aria-hidden="true" />
+            <RollText text="Get my number" />
+            <ArrowRelay />
           </Link>
         </div>
       </div>

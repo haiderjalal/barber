@@ -1,8 +1,9 @@
 "use client";
 
+import type { LucideIcon } from "lucide-react";
+import { motion } from "motion/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import type { LucideIcon } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 
@@ -45,10 +46,18 @@ export function MobileTabBar({ label, items }: MobileTabBarProps) {
                 href={item.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "flex min-h-14 flex-col items-center justify-center gap-1 py-2 text-xs font-medium transition-colors",
+                  "relative flex min-h-14 flex-col items-center justify-center gap-1 py-2 text-xs font-medium transition-colors",
                   active ? "text-gold" : "text-muted hover:text-cream",
                 )}
               >
+                {/* One pill shared by all tabs. Its layoutId makes it stretch from the old tab to the new one. */}
+                {active ? (
+                  <motion.span
+                    layoutId="mobile-tab-pill"
+                    className="absolute inset-x-3 inset-y-1.5 -z-10 rounded-2xl bg-gold/12"
+                    transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                  />
+                ) : null}
                 <Icon className="size-5" aria-hidden="true" />
                 {item.label}
               </Link>

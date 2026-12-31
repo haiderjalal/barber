@@ -15,10 +15,11 @@ export const metadata: Metadata = {
 
 interface QueuePageProps {
   params: Promise<{ id: string }>;
+  searchParams: Promise<{ booked?: string | string[] }>;
 }
 
-export default async function QueuePage({ params }: QueuePageProps) {
-  const { id } = await params;
+export default async function QueuePage({ params, searchParams }: QueuePageProps) {
+  const [{ id }, { booked }] = await Promise.all([params, searchParams]);
   const parsedId = bookingIdSchema.safeParse(id);
   if (!parsedId.success) {
     notFound();
@@ -31,7 +32,7 @@ export default async function QueuePage({ params }: QueuePageProps) {
 
   return (
     <main className="mx-auto max-w-5xl px-5 py-12 sm:py-16">
-      <QueueTracker initialSnapshot={snapshot} />
+      <QueueTracker initialSnapshot={snapshot} justBooked={booked === "1"} />
     </main>
   );
 }

@@ -13,7 +13,7 @@ export function SiteFooter() {
           <p className="font-display text-base text-cream">{SHOP_NAME}</p>
           <p className="mt-1">Open daily, {hours}.</p>
         </div>
-        <Link href="/admin/login" className="w-fit transition-colors hover:text-cream">
+        <Link href="/admin/login" className="link-underline w-fit transition-colors hover:text-cream">
           Barber sign in
         </Link>
       </div>

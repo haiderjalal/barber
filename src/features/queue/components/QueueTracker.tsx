@@ -5,6 +5,7 @@ import { Bell, BellOff, Clock, Users } from "lucide-react";
 import { useEffect, type ReactNode } from "react";
 
 import { Button } from "@/components/ui/Button";
+import { CornerBrackets } from "@/components/shared/CornerBrackets";
 import { PopNumber } from "@/components/shared/PopNumber";
 import { usePolling } from "@/hooks/usePolling";
 import { saveLastBookingId } from "@/lib/pwa/lastBooking";
@@ -15,6 +16,7 @@ import { useQueueAlerts } from "../hooks/useQueueAlerts";
 import type { QueueSnapshot } from "../queueRules";
 
 import { CancelBookingButton } from "./CancelBookingButton";
+import { BookingConfirmedMoment } from "./BookingConfirmedMoment";
 import { QueueAlertToast } from "./QueueAlertToast";
 import { QueueTrack } from "./QueueTrack";
 import { StageBanner } from "./StageBanner";
@@ -23,13 +25,22 @@ const POLL_INTERVAL_MS = 4000;
 
 interface QueueTrackerProps {
   initialSnapshot: QueueSnapshot;
+  /** True only on the first load after booking, so the confirmation moment plays once. */
+  justBooked: boolean;
 }
 
-export function QueueTracker({ initialSnapshot }: QueueTrackerProps) {
+export function QueueTracker({ initialSnapshot, justBooked }: QueueTrackerProps) {
   // Remember this ticket on the device so the "My ticket" tab can reopen it.
   useEffect(() => {
     saveLastBookingId(initialSnapshot.bookingId);
   }, [initialSnapshot.bookingId]);
+
+  // Drop the one-time flag from the address bar so a refresh does not replay the moment.
+  useEffect(() => {
+    if (justBooked) {
+      window.history.replaceState(null, "", window.location.pathname);
+    }
+  }, [justBooked]);
 
   const { data: snapshot, isStale } = usePolling<QueueSnapshot>(
     `/api/queue/${initialSnapshot.bookingId}`,
@@ -42,6 +53,7 @@ export function QueueTracker({ initialSnapshot }: QueueTrackerProps) {
 
   return (
     <div className="mx-auto max-w-4xl space-y-6">
+      {justBooked ? <BookingConfirmedMoment /> : null}
       <TicketHeader snapshot={snapshot} isStale={isStale} />
 
       <StageBanner snapshot={snapshot} />
@@ -124,10 +136,11 @@ function NumberCard({ label, tone, children }: { label: string; tone: "gold" | "
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
       className={cn(
-        "relative overflow-hidden rounded-3xl border p-8 text-center",
+        "group relative overflow-hidden rounded-3xl border p-8 text-center",
         tone === "gold" ? "border-gold/40 bg-gold/5" : "border-line bg-surface",
       )}
     >
+      {tone === "gold" ? <CornerBrackets /> : null}
       <p className="text-sm font-semibold uppercase tracking-[0.2em] text-muted">{label}</p>
       <div className="mt-4 flex justify-center">{children}</div>
     </motion.section>

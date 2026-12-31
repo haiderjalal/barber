@@ -2,6 +2,7 @@ import Link from "next/link";
 
 import { SHOP_NAME } from "@/config/shop";
 import { buttonClasses } from "@/components/ui/Button";
+import { RollText } from "@/components/shared/RollText";
 import { Reveal } from "@/components/shared/Reveal";
 import { getShopQueueStatus } from "@/features/queue/queueService";
 import { HeroSection } from "@/features/landing/components/HeroSection";
@@ -31,7 +32,7 @@ export default async function HomePage() {
               Reserve a slot at {SHOP_NAME} in under a minute. We&apos;ll keep your place in line.
             </p>
             <Link href="/book" className={buttonClasses({ size: "lg", className: "relative mt-9" })}>
-              Book your slot
+              <RollText text="Book your slot" />
             </Link>
           </div>
         </Reveal>

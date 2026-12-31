@@ -2,9 +2,11 @@
 
 import { motion } from "motion/react";
 import Link from "next/link";
-import { ArrowRight, Scissors } from "lucide-react";
+import { Scissors } from "lucide-react";
 
+import { ArrowRelay } from "@/components/shared/ArrowRelay";
 import { InstallAppButton } from "@/components/shared/InstallAppButton";
+import { RollText } from "@/components/shared/RollText";
 import { buttonClasses } from "@/components/ui/Button";
 import type { ShopQueueStatus } from "@/features/queue/queueService";
 
@@ -27,6 +29,10 @@ export function HeroSection({ initialStatus }: HeroSectionProps) {
   return (
     <section className="relative overflow-hidden">
       <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+        {/* Blueprint grid, faded out toward the edges so it reads as texture rather than lines. */}
+        <div className="absolute inset-0 bg-[linear-gradient(to_right,rgb(246_239_226/0.05)_1px,transparent_1px),linear-gradient(to_bottom,rgb(246_239_226/0.05)_1px,transparent_1px)] bg-[size:56px_56px] [mask-image:radial-gradient(ellipse_at_center,black_25%,transparent_75%)]" />
+        {/* Halftone dots in the corner, echoing the print look of barber-shop signage. */}
+        <div className="absolute -right-6 top-16 size-80 bg-[radial-gradient(circle,rgb(214_162_74/0.5)_1.3px,transparent_1.8px)] bg-[size:18px_18px] opacity-70 [mask-image:radial-gradient(circle,black_15%,transparent_70%)]" />
         <motion.div
           className="absolute -left-32 top-10 size-[28rem] rounded-full bg-gold/15 blur-3xl"
           animate={{ x: [0, 40, 0], y: [0, 30, 0] }}
@@ -52,11 +58,11 @@ export function HeroSection({ initialStatus }: HeroSectionProps) {
             Book a time · Track your place · Get notified
           </motion.p>
 
+          {/* Masked reveal: the headline is uncovered from top to bottom instead of fading in. */}
           <motion.h1
-            variants={fadeUp}
-            initial="hidden"
-            animate="show"
-            custom={0.1}
+            initial={{ clipPath: "inset(0 0 100% 0)", y: 16 }}
+            animate={{ clipPath: "inset(0 0 0% 0)", y: 0 }}
+            transition={{ duration: 0.9, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
             className="mt-7 font-display text-5xl leading-[1.05] text-cream sm:text-6xl lg:text-7xl"
           >
             Sharp cuts. <span className="text-shine">Zero</span> waiting around.
@@ -81,8 +87,8 @@ export function HeroSection({ initialStatus }: HeroSectionProps) {
             className="mt-10 flex flex-wrap gap-4"
           >
             <Link href="/book" className={buttonClasses({ size: "lg" })}>
-              Book your slot
-              <ArrowRight className="size-4" aria-hidden="true" />
+              <RollText text="Book your slot" />
+              <ArrowRelay />
             </Link>
             <Link href="/#services" className={buttonClasses({ variant: "secondary", size: "lg" })}>
               View services
