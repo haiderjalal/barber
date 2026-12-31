@@ -32,7 +32,7 @@ export function QueueAlertToast({ alert, onDismiss }: QueueAlertToastProps) {
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: 40, scale: 0.96 }}
           transition={{ type: "spring", stiffness: 300, damping: 26 }}
-          className="fixed inset-x-4 bottom-6 z-50 mx-auto flex max-w-md items-center gap-4 rounded-2xl border border-gold/60 bg-surface-raised/95 p-5 shadow-2xl shadow-gold/20 backdrop-blur-xl"
+          className="fixed inset-x-4 bottom-24 z-50 md:bottom-6 mx-auto flex max-w-md items-center gap-4 rounded-2xl border border-gold/60 bg-surface-raised/95 p-5 shadow-2xl shadow-gold/20 backdrop-blur-xl"
         >
           <span className="grid size-11 shrink-0 place-items-center rounded-full bg-gold text-ink">
             <BellRing className="size-5" aria-hidden="true" />

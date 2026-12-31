@@ -4,6 +4,7 @@ import { motion } from "motion/react";
 import Link from "next/link";
 import { ArrowRight, Scissors } from "lucide-react";
 
+import { InstallAppButton } from "@/components/shared/InstallAppButton";
 import { buttonClasses } from "@/components/ui/Button";
 import type { ShopQueueStatus } from "@/features/queue/queueService";
 
@@ -86,6 +87,7 @@ export function HeroSection({ initialStatus }: HeroSectionProps) {
             <Link href="/#services" className={buttonClasses({ variant: "secondary", size: "lg" })}>
               View services
             </Link>
+            <InstallAppButton />
           </motion.div>
         </div>
 

@@ -73,9 +73,11 @@ export default async function AdminDashboardPage({ searchParams }: DashboardPage
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-3">
-          <Link href="/admin/schedule" className={buttonClasses({ variant: "secondary", size: "sm" })}>
-            My schedule
-          </Link>
+          <div className="hidden md:block">
+            <Link href="/admin/schedule" className={buttonClasses({ variant: "secondary", size: "sm" })}>
+              My schedule
+            </Link>
+          </div>
           <Link href="/" className={buttonClasses({ variant: "ghost", size: "sm" })}>
             View site
           </Link>

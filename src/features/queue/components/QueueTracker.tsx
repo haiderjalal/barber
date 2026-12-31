@@ -2,11 +2,12 @@
 
 import { motion } from "motion/react";
 import { Bell, BellOff, Clock, Users } from "lucide-react";
-import type { ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 
 import { Button } from "@/components/ui/Button";
 import { PopNumber } from "@/components/shared/PopNumber";
 import { usePolling } from "@/hooks/usePolling";
+import { saveLastBookingId } from "@/lib/pwa/lastBooking";
 import { formatDisplayDate, formatTime12h } from "@/lib/time";
 import { cn } from "@/lib/utils";
 
@@ -25,6 +26,11 @@ interface QueueTrackerProps {
 }
 
 export function QueueTracker({ initialSnapshot }: QueueTrackerProps) {
+  // Remember this ticket on the device so the "My ticket" tab can reopen it.
+  useEffect(() => {
+    saveLastBookingId(initialSnapshot.bookingId);
+  }, [initialSnapshot.bookingId]);
+
   const { data: snapshot, isStale } = usePolling<QueueSnapshot>(
     `/api/queue/${initialSnapshot.bookingId}`,
     initialSnapshot,

@@ -4,6 +4,8 @@ import { AnimatePresence, motion, type Variants } from "motion/react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
+import { saveLastBookingId } from "@/lib/pwa/lastBooking";
+
 import type { ServiceDefinition } from "@/config/shop";
 import { Button } from "@/components/ui/Button";
 import type { BarberProfile } from "@/features/barber/types";
@@ -111,6 +113,7 @@ export function BookingWizard({ services, barbers, dates }: BookingWizardProps) 
       return result.message;
     }
 
+    saveLastBookingId(result.data.bookingId);
     router.push(`/queue/${result.data.bookingId}`);
     return null;
   }
